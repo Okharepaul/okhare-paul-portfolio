@@ -4,10 +4,12 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import type { LabDemo as Demo } from "@/content/lab";
+import { AssistantMark } from "@/components/assistant/AssistantMark";
 import { DitherHero } from "@/components/hero/DitherHero";
 import { LiveClock } from "@/components/shell/LiveClock";
 import { ThemeToggle } from "@/components/shell/ThemeToggle";
 import { Arrow } from "@/components/ui/primitives";
+import { ASSISTANT_OPEN_EVENT } from "@/lib/assistant/protocol";
 import { prefersReducedMotion } from "@/lib/motion";
 
 function CounterDemo() {
@@ -108,6 +110,19 @@ function NoteDemo({ text, link, cursor }: NoteDemoProps) {
   );
 }
 
+/** Opens the assistant from the Lab, through the same event any part of the site can send. */
+function AssistantDemo({ text }: { text: string }) {
+  return (
+    <div className="bg-dots flex h-full flex-col items-start justify-end gap-4 p-5">
+      <p className="heading max-w-[22ch] bg-ink text-2xl">{text}</p>
+      <button type="button" data-magnetic className="btn-ghost" onClick={() => window.dispatchEvent(new Event(ASSISTANT_OPEN_EVENT))}>
+        <AssistantMark />
+        Open Ask Okhare
+      </button>
+    </div>
+  );
+}
+
 /** The live panel beside each component on the Lab page. */
 export function LabDemo({ demo }: { demo: Demo }) {
   if (demo === "dither") {
@@ -138,6 +153,10 @@ export function LabDemo({ demo }: { demo: Demo }) {
   if (demo === "journey") {
     return <NoteDemo text="This one is tied to scroll. Fly it on the home page." link={{ href: "/#journey", label: "Fly the journey" }} />;
   }
+  if (demo === "assistant") return <AssistantDemo text="Ask it about any project on this site." />;
+  if (demo === "colours") return <AssistantDemo text="Open it, press “My colours” and name one." />;
+  if (demo === "flight") return <AssistantDemo text="Open it and press “See me in 3D”." />;
+  if (demo === "rebuild") return <AssistantDemo text="Open it and press “Want to see something cool?”" />;
   if (demo === "cursor") return <NoteDemo cursor="Hello" text="Move the mouse over this panel: the reticle grows and takes a label." />;
   return <NoteDemo text="Not built yet. It arrives in the next stage of the site." />;
 }

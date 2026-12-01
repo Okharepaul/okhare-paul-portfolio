@@ -172,6 +172,37 @@ export function buildLink(origin: string, code: string): string {
   return `${origin}/start-a-project#build=${code}`;
 }
 
+const DRAFT_VERSION = "d1";
+
+/**
+ * A draft as a short code for a link: the kind of project and the options
+ * picked so far ("d1.website.size-small.pace-steady"). Unlike a build it has
+ * no reference and no date: it has not been approved or sent, only begun.
+ */
+export function encodeDraft(answers: Answers): string {
+  if (!answers.type) throw new Error("A draft needs a kind of project before it can be encoded.");
+  const ids = stepsFor(answers.type)
+    .filter((step) => step.id !== TYPE_STEP.id)
+    .flatMap((step) => step.groups)
+    .flatMap((group) => selectedIds(answers, group.id));
+  return [DRAFT_VERSION, answers.type, ...ids].join(".");
+}
+
+/** The answers a draft code carries, or null for anything that is not a code this site made. */
+export function decodeDraft(code: string): Answers | null {
+  if (code.length === 0 || code.length > BUILD_CODE_MAX || !CODE_PATTERN.test(code)) return null;
+  const [version, typeId, ...ids] = code.split(".");
+  if (version !== DRAFT_VERSION || !isProjectType(typeId ?? "")) return null;
+  if (ids.length > MAX_PICKS || ids.some((id) => !OPTION_PATTERN.test(id))) return null;
+  return answersFromIds(typeId as ProjectTypeId, ids);
+}
+
+/** The draft code in a page address's fragment ("#draft=…"), or null. */
+export function draftFromHash(hash: string): string | null {
+  const match = /^#draft=([a-z0-9.-]+)$/.exec(hash);
+  return match ? match[1] : null;
+}
+
 /** The code in a page address's fragment ("#build=…"), or null. */
 export function codeFromHash(hash: string): string | null {
   const match = /^#build=([a-z0-9.-]+)$/.exec(hash);

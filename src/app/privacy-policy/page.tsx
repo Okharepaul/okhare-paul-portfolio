@@ -10,6 +10,8 @@ export const metadata: Metadata = {
 
 /*
  * TODO(owner): confirm the retention period. Email goes through Resend; the site is hosted on Vercel.
+ * TODO(owner): the assistant's paragraph says Anthropic does not train on what visitors type. That is its
+ * commercial API policy at the time of writing (Dec 2026); check it still holds if the provider changes.
  * The wording below describes how the site is built today.
  */
 export default function PrivacyPolicyPage() {
@@ -50,11 +52,24 @@ export default function PrivacyPolicyPage() {
         </p>
       </ProseSection>
 
+      <ProseSection title="The assistant">
+        <p>
+          The site has an AI assistant, Ask Okhare, that answers questions about my work. What you type into it is sent
+          to Anthropic, the company that makes the Claude model, only to write the answer. Anthropic handles it under its
+          own terms and does not use it to train its models.
+        </p>
+        <p>
+          The site keeps no record of these conversations. The chat is held in your browser for the visit, so it follows
+          you from page to page, and is gone when you close the tab. Please do not type anything private into it: for
+          anything that matters, use the contact form.
+        </p>
+      </ProseSection>
+
       <ProseSection title="Cookies and tracking">
         <p>
-          This site sets no tracking cookies and runs no analytics. Your browser stores two small values so the site
-          behaves well: your light or dark theme choice, and a note that the loading sequence has already played. Neither
-          leaves your device.
+          This site sets no tracking cookies and runs no analytics. Your browser stores three small values so the site
+          behaves well: your light or dark theme choice, a note that the loading sequence has already played, and your
+          chat with the assistant for the length of the visit. The first two never leave your device.
         </p>
       </ProseSection>
 

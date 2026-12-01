@@ -20,8 +20,12 @@ export function createRateLimiter(limit: number, windowMs: number): RateLimiter 
         for (const [storedKey, entry] of hits) {
           if (entry.resetAt <= now) hits.delete(storedKey);
         }
-        // Still full of live windows: refuse rather than grow without bound.
-        if (hits.size > MAX_TRACKED_KEYS) return false;
+        // Still full of live windows: forget the oldest rather than grow without bound. Refusing everyone here
+        // would let a flood of made-up addresses shut real visitors out.
+        for (const storedKey of hits.keys()) {
+          if (hits.size <= MAX_TRACKED_KEYS) break;
+          hits.delete(storedKey);
+        }
       }
 
       const entry = hits.get(key);

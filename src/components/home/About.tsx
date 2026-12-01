@@ -63,7 +63,7 @@ function BlockHead({ title, kicker }: BlockHeadProps) {
 
 function Intro() {
   return (
-    <div className="grid grid-cols-1 gap-10 border-b border-line px-4 py-12 sm:px-6 md:px-10 md:py-16 lg:grid-cols-12">
+    <div data-tour="intro" className="grid grid-cols-1 gap-10 border-b border-line px-4 py-12 sm:px-6 md:px-10 md:py-16 lg:grid-cols-12">
       <div className="lg:col-span-7">
         <p data-words className="heading text-[clamp(1.6rem,2.6vw,2.6rem)] leading-[1.12] text-paper">
           {about.lead.split(" ").map((word, i) => (
@@ -110,7 +110,7 @@ function Intro() {
 
 function Services() {
   return (
-    <div className={`px-4 sm:px-6 md:px-10 max-md:py-10 ${rowOnMobile.replace("max-md:-mx-4 ", "")}`}>
+    <div data-tour="services" className={`px-4 sm:px-6 md:px-10 max-md:py-10 ${rowOnMobile.replace("max-md:-mx-4 ", "")}`}>
       {services.map((service, i) => (
         <article
           key={service.code}
@@ -142,7 +142,7 @@ function Services() {
 
 function Skills() {
   return (
-    <div className="relative isolate px-4 py-16 sm:px-6 md:px-10 md:py-24">
+    <div data-tour="skills" className="relative isolate px-4 py-16 sm:px-6 md:px-10 md:py-24">
       <DotField blobs={DOTS.skills} base={0.05} seed={11} className="absolute top-0 right-0 -z-10 h-72 w-full opacity-40 md:w-1/2" />
       <BlockHead title="Skills" kicker={`Stack · ${stackTotal}`} />
       <div className={`grid grid-cols-1 border-t border-l border-line md:grid-cols-2 lg:grid-cols-3 ${rowOnMobile}`}>
@@ -182,7 +182,7 @@ function Skills() {
 
 function Experience() {
   return (
-    <div className="relative isolate border-t border-line px-4 py-16 sm:px-6 md:px-10 md:py-24">
+    <div data-tour="experience" className="relative isolate border-t border-line px-4 py-16 sm:px-6 md:px-10 md:py-24">
       <DotField blobs={DOTS.experience} seed={17} accent={0.14} className="absolute top-0 right-0 -z-10 h-60 w-full opacity-40 md:w-3/5" />
       <BlockHead title="Professional experience" kicker="Path" />
       <ol className="border-t border-line">
@@ -246,7 +246,7 @@ function Experience() {
 
 function Results() {
   return (
-    <div className="relative isolate border-t border-line px-4 py-16 sm:px-6 md:px-10 md:py-24">
+    <div data-tour="results" className="relative isolate border-t border-line px-4 py-16 sm:px-6 md:px-10 md:py-24">
       <DotField base={0.07} seed={23} className="absolute inset-x-0 top-0 -z-10 h-56 w-full opacity-35" />
       <BlockHead title="Impact & results" kicker="Results" />
       <div className={`grid grid-cols-1 border-t border-l border-line md:grid-cols-2 lg:grid-cols-3 ${rowOnMobile}`}>

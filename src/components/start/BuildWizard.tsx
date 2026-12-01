@@ -6,7 +6,7 @@ import { CustomEase } from "gsap/CustomEase";
 import { pad2 } from "@/content/projects";
 import { Arrow } from "@/components/ui/primitives";
 import { prefersReducedMotion } from "@/lib/motion";
-import { buildNumber, buildStack, codeFromHash, decodeBuild, encodeBuild, type BuildClient } from "@/lib/build";
+import { buildNumber, buildStack, codeFromHash, decodeBuild, decodeDraft, draftFromHash, encodeBuild, type BuildClient } from "@/lib/build";
 import { EMPTY_ANSWERS, choose, isStepComplete, selectedIds, stepsFor, type Answers } from "@/lib/quote";
 import { onSiteReady } from "@/lib/ready";
 import { BuildSequence } from "./BuildSequence";
@@ -145,6 +145,24 @@ export function BuildWizard() {
   // part of the address after "#".
   useEffect(() => {
     const openFromLink = (): void => {
+      // A draft from the assistant ("#draft=..."): its answers are put in place and the page opens on the first
+      // step that has extras to add. It is the visitor's to change, so the link is dropped from the address.
+      const draft = decodeDraft(draftFromHash(window.location.hash) ?? "");
+      if (draft?.type) {
+        const draftSteps = stepsFor(draft.type);
+        // A link that leaves a needed question unanswered opens on that question, so nothing can be skipped.
+        const unanswered = draftSteps.findIndex((draftStep) => !isStepComplete(draftStep, draft));
+        const withExtras = draftSteps.findIndex((draftStep, index) => index > 0 && draftStep.groups.some((group) => group.kind === "multi"));
+        setAnswers(draft);
+        setStepIndex(unanswered >= 0 ? unanswered : withExtras > 0 ? withExtras : draftSteps.length - 1);
+        setIssue(null);
+        setApprovedOn(null);
+        setSentOn(null);
+        setIsFromLink(false);
+        setPhase("steps");
+        window.history.replaceState(null, "", window.location.pathname);
+        return;
+      }
       const linkCode = codeFromHash(window.location.hash);
       const record = linkCode ? decodeBuild(linkCode) : null;
       if (!record) return;

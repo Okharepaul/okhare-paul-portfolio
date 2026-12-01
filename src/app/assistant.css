@@ -1,0 +1,564 @@
+/* "Ask Okhare", the site's assistant: the launcher in the corner, its nine-dot mark, and the chat panel.
+   Everything is drawn from the site's two colours and the accent, so both themes work without a line more. */
+
+/* ------------------------------------------------------------------ the mark */
+
+.assistant-mark {
+  display: inline-grid;
+  grid-template-columns: repeat(3, 3px);
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.assistant-mark i {
+  width: 3px;
+  height: 3px;
+  background: currentColor;
+  opacity: 0.4;
+  animation: mark-breathe 3.2s ease-in-out infinite;
+  animation-delay: calc(var(--step, 0) * 0.14s);
+}
+
+/* The centre dot is the accent: the one fixed point while the rest move. */
+.assistant-mark i:nth-child(5) {
+  background: var(--accent);
+  opacity: 1;
+  animation-name: mark-pulse;
+}
+
+.assistant-mark[data-state="thinking"] i {
+  animation: mark-sweep 0.9s linear infinite;
+  animation-delay: calc(var(--step, 0) * 0.1s);
+}
+
+.assistant-mark[data-state="writing"] i {
+  animation: mark-flicker 0.7s steps(2, jump-none) infinite;
+  animation-delay: calc(var(--step, 0) * -0.23s);
+}
+
+@keyframes mark-breathe {
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@keyframes mark-pulse {
+  50% {
+    transform: scale(1.5);
+  }
+}
+
+@keyframes mark-sweep {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  12% {
+    opacity: 1;
+  }
+  40% {
+    opacity: 0.2;
+  }
+}
+
+@keyframes mark-flicker {
+  0% {
+    opacity: 0.25;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* ------------------------------------------------------------------ the launcher */
+
+.assistant-launcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  border: 1px solid var(--line-strong);
+  background: color-mix(in srgb, var(--ink) 82%, transparent);
+  backdrop-filter: blur(6px);
+  padding: 0.75rem 0.875rem;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--paper);
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    background-color 0.2s,
+    border-color 0.2s,
+    opacity 0.25s,
+    translate 0.4s var(--ease);
+}
+
+.assistant-launcher:hover {
+  background: var(--paper);
+  border-color: var(--paper);
+  color: var(--ink);
+}
+
+/* While the panel is open the launcher steps back; the panel has its own way out. */
+.assistant-launcher[data-open] {
+  opacity: 0;
+  translate: 0 0.75rem;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------ the panel */
+
+/* It opens from the corner the launcher sits in, and folds back into it. */
+.assistant-panel {
+  animation: assistant-out 0.32s cubic-bezier(0.7, 0, 0.84, 0) both;
+}
+
+.assistant-panel[data-open] {
+  animation: assistant-in 0.6s var(--ease) both;
+}
+
+@keyframes assistant-in {
+  from {
+    clip-path: inset(100% 0 0 100%);
+    visibility: visible;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    visibility: visible;
+  }
+}
+
+@keyframes assistant-out {
+  from {
+    clip-path: inset(0 0 0 0);
+    visibility: visible;
+  }
+  to {
+    clip-path: inset(100% 0 0 100%);
+    visibility: hidden;
+  }
+}
+
+/* On a phone the sheet rises from the bottom edge instead. */
+@media (max-width: 39.99rem) {
+  @keyframes assistant-in {
+    from {
+      clip-path: inset(100% 0 0 0);
+      visibility: visible;
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+      visibility: visible;
+    }
+  }
+
+  @keyframes assistant-out {
+    from {
+      clip-path: inset(0 0 0 0);
+      visibility: visible;
+    }
+    to {
+      clip-path: inset(100% 0 0 0);
+      visibility: hidden;
+    }
+  }
+}
+
+.assistant-log {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+/* Each turn of the conversation rises into place as it arrives. */
+.assistant-turn {
+  animation: assistant-rise 0.5s var(--ease) both;
+}
+
+@keyframes assistant-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.625rem);
+  }
+}
+
+.assistant-caret {
+  display: inline-block;
+  width: 0.5em;
+  height: 1em;
+  margin-left: 0.15em;
+  vertical-align: -0.12em;
+  background: var(--accent);
+  animation: blink 1s steps(1) infinite;
+}
+
+.assistant-link {
+  color: var(--paper);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: color 0.2s;
+}
+
+.assistant-link:hover {
+  color: var(--accent-text);
+}
+
+.assistant-item {
+  position: relative;
+  padding-left: 1.125rem;
+}
+
+.assistant-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.72em;
+  width: 0.5rem;
+  height: 1px;
+  background: var(--accent);
+}
+
+/* A question offered for the visitor to ask: the site's chip, made pressable. */
+.assistant-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--line);
+  padding: 0.4rem 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.35;
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: color-mix(in srgb, var(--paper) 78%, transparent);
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    background-color 0.2s;
+}
+
+.assistant-chip:hover {
+  border-color: var(--paper);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.assistant-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.75rem;
+  max-height: 8rem;
+  resize: none;
+  field-sizing: content;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper) 5%, transparent);
+  padding: 0.625rem 0.75rem;
+  /* 16px: anything smaller makes a phone zoom the page when the box is tapped. */
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--paper);
+  transition: border-color 0.2s;
+}
+
+.assistant-input::placeholder {
+  color: color-mix(in srgb, var(--paper) 40%, transparent);
+}
+
+.assistant-input:focus {
+  border-color: var(--paper);
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .assistant-mark i,
+  .assistant-caret {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------ the show ("Want to see something cool?") */
+
+/* The row in the panel that starts it: quieter than the send button, but plainly an invitation. */
+.assistant-show {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-top: 1px solid var(--line);
+  padding: 0.7rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent-text);
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+}
+
+.assistant-show:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.assistant-show:hover:not(:disabled) .assistant-mark i:nth-child(5) {
+  background: var(--on-accent);
+}
+
+.assistant-show:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+/* The bar that counts the work while the page is rebuilt. */
+.rebuild-bar {
+  animation: assistant-rise 0.5s var(--ease) both;
+}
+
+.rebuild-progress {
+  position: relative;
+  width: clamp(2.5rem, 12vw, 6rem);
+  height: 2px;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: var(--line-strong);
+}
+
+.rebuild-progress > span {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform-origin: left;
+  transition: transform 0.2s linear;
+}
+
+/* Before the count starts, the line runs back and forth. */
+.rebuild-progress[data-scanning] > span {
+  width: 40%;
+  animation: rebuild-scan 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes rebuild-scan {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 250% 0;
+  }
+}
+
+/* What the assistant can do besides answer: the main one across the top, the rest in a row of four beneath. */
+.assistant-tricks {
+  border-top: 1px solid var(--line);
+}
+
+.assistant-tricks .assistant-show {
+  border-top: 0;
+}
+
+.assistant-more {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+}
+
+.assistant-more li + li {
+  border-left: 1px solid var(--line);
+}
+
+.assistant-more button {
+  width: 100%;
+  padding: 0.6rem 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--paper) 72%, transparent);
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+}
+
+.assistant-more button:hover:not(:disabled) {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.assistant-more button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+/* A choice with a line of explanation under it: a tour, or an answer to a draft question. */
+.assistant-choice {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 0.2rem;
+  border: 1px solid var(--line);
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--paper);
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+
+.assistant-choice:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.assistant-choice-detail {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.4;
+  text-transform: none;
+  letter-spacing: 0;
+  color: color-mix(in srgb, var(--paper) 62%, transparent);
+}
+
+.assistant-swatch {
+  width: 0.75rem;
+  height: 0.75rem;
+  flex-shrink: 0;
+  border: 1px solid var(--line-strong);
+}
+
+/* A label that opens the browser's colour picker shows where the keyboard is, as a button would. */
+.assistant-chip:focus-within {
+  border-color: var(--paper);
+}
+
+/* ------------------------------------------------------------------ wearing the visitor's colour */
+
+/* The six shades come from the script as custom properties; the site's own tokens are pointed at them. */
+:root[data-wear] {
+  --orange: var(--wear-accent-dark);
+  --accent: var(--wear-accent-dark);
+  --accent-text: var(--wear-text-dark);
+  --on-accent: var(--wear-on-dark);
+}
+
+:root[data-wear][data-theme="light"] {
+  --orange: var(--wear-accent-light);
+  --accent: var(--wear-accent-light);
+  --accent-text: var(--wear-text-light);
+  --on-accent: var(--wear-on-light);
+}
+
+/* ------------------------------------------------------------------ the tour */
+
+/* The lit part of the page: a frame, with everything outside it dimmed by one very large shadow. */
+.tour-light {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 1px solid var(--accent);
+  box-shadow: 0 0 0 200vmax color-mix(in srgb, var(--ink) 72%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s;
+}
+
+.tour-card {
+  animation: assistant-rise 0.5s var(--ease) both;
+}
+
+.tour-words {
+  animation: assistant-rise 0.45s var(--ease) both;
+}
+
+/* The line along the top of the card that runs out as the tour is about to move on. */
+.tour-timer {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: left;
+  animation: tour-run linear both;
+}
+
+@keyframes tour-run {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+
+/* ------------------------------------------------------------------ the assistant in 3D, held */
+
+/* The part of the screen that takes hold of the body: round, over the body only, so the rest of the page stays usable. */
+.flight-grab {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  touch-action: none;
+  cursor: grab;
+  pointer-events: none;
+  outline: none;
+}
+
+.flight-grab[data-active] {
+  pointer-events: auto;
+}
+
+.flight-grab[data-held] {
+  cursor: grabbing;
+}
+
+.flight-grab:focus-visible {
+  outline: 1px dashed var(--accent);
+  outline-offset: -6px;
+}
+
+/* What can be done with it, and the way to send it home. It rises in once the body has arrived. */
+.flight-bar {
+  position: absolute;
+  bottom: 1.25rem;
+  left: 50%;
+  display: flex;
+  max-width: calc(100vw - 1.5rem);
+  align-items: center;
+  gap: 0.75rem;
+  opacity: 0;
+  translate: -50% 0.75rem;
+  pointer-events: none;
+  transition:
+    opacity 0.5s var(--ease),
+    translate 0.6s var(--ease);
+}
+
+.flight-bar[data-shown] {
+  opacity: 1;
+  translate: -50% 0;
+  pointer-events: auto;
+}
+
+/* The conversation glides to a new message. (While an answer is being written it keeps up without easing: see the panel.) */
+.assistant-log {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .assistant-log {
+    scroll-behavior: auto;
+  }
+}

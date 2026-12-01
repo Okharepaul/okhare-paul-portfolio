@@ -6,7 +6,7 @@
  * RouteLines) was replaced. Verdicts are written after launch.
  */
 
-export type LabDemo = "dither" | "journey" | "clock" | "counter" | "cursor" | "type" | "theme" | "none";
+export type LabDemo = "dither" | "journey" | "clock" | "counter" | "cursor" | "type" | "theme" | "assistant" | "rebuild" | "flight" | "colours" | "none";
 
 export type LabComponent = {
   id: string;
@@ -106,14 +106,47 @@ export const labComponents: readonly LabComponent[] = [
   },
   {
     id: "C—08",
-    file: "Not built yet",
+    file: "components/assistant/AssistantPanel.tsx",
     name: "Ask Okhare",
-    what: "A small assistant that answers questions from my CV and projects.",
-    why: "Recruiters get answers without reading everything.",
-    how: "Planned for the next stage of the build.",
-    tags: ["TypeScript", "LLM API"],
-    demo: "none",
-    status: "Planned",
+    what: "An AI assistant on every page that answers questions about my work, my projects and how a build goes.",
+    why: "Clients and recruiters get answers without reading everything.",
+    how: "On the server, the site's own copy is assembled into the model's instructions, so it can only answer from what the pages say; the price list never reaches it. The answer streams back as it is written and is laid out as text, lists and links to this site, never as HTML. The key stays on the server, behind a rate limit, and no conversation is stored.",
+    tags: ["TypeScript", "Claude API", "Streaming", "Prompt caching"],
+    demo: "assistant",
+    status: "Live",
+  },
+  {
+    id: "C—09",
+    file: "components/rebuild/director.ts",
+    name: "Rebuild",
+    what: "Ask the assistant for something cool and a team of cursors takes this page apart and rebuilds it in front of you, top to bottom.",
+    why: "It shows how a page is put together better than a paragraph could, and it is fun.",
+    how: "Nothing is a recording. The script reads the live page as layers (frames, words, pictures, controls), hides them, and brings each back in turn: a selection box dragged out, then the words typed along their lines or the picture opened from its middle, using only visibility and clip-path, so the page's own content is never touched. Fourteen cursors on springs are drawn on one canvas; work is shared out a screen at a time and squeezed to a time budget. Escape ends it and the page is exactly as it was. Skipped when your device asks for less motion.",
+    tags: ["Canvas", "clip-path", "TypeScript"],
+    demo: "rebuild",
+    status: "Live",
+  },
+  {
+    id: "C—10",
+    file: "lib/flight/flight.ts",
+    name: "In 3D",
+    what: "The assistant itself, in three dimensions: it lifts out of its mark, sweeps to the middle of the screen and stays there for you to play with, until you send it home.",
+    why: "A mark you can watch turn in space is one you remember. And it is nice.",
+    how: "Its mark is nine dots; given depth that is a cube of twenty-seven, the orange one at its heart, with rings of dust that trail behind it as it moves. There is no 3D library. Plain functions turn a moment, or a held state, into where every dot is on the screen: a curve through waypoints for the path, three rotations, and a perspective divide. Drag it and it turns, and keeps the speed of your hand when you let go, easing back to a slow idle spin; click and it eases between a cube, a ball and an opened cube; scroll or pinch and it comes closer. Arriving, being held and leaving each hand over at the same place, size, angle and speed, so no join shows. The dots are drawn as squares on a canvas, farthest first. Outside the body itself the page stays usable, and Escape or Send home returns it to its mark.",
+    tags: ["Canvas", "3D maths", "TypeScript"],
+    demo: "flight",
+    status: "Live",
+  },
+  {
+    id: "C—11",
+    file: "lib/assistant/colour.ts",
+    name: "Wear my colours",
+    what: "Name a colour to the assistant and the whole site wears it in place of its orange, on both themes.",
+    why: "A design system is only real if one change runs through everything. This lets you make the change yourself.",
+    how: "The site already takes its accent from a handful of tokens. For each of the site's two grounds, the script moves your colour only as far as needed to reach 4.5:1 contrast with it, and writes button labels in the ground's own colour, so any colour at all stays readable. It hands them to the stylesheet as custom properties and sets one attribute; the change opens as a circle with the View Transitions API. Switching back removes them.",
+    tags: ["CSS custom properties", "Contrast maths", "View Transitions API"],
+    demo: "colours",
+    status: "Live",
   },
 ];
 

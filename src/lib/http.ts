@@ -31,8 +31,8 @@ export function isCrossOrigin(request: Request): boolean {
 export function clientKey(request: Request): string {
   const forwarded = request.headers.get("x-forwarded-for")?.split(",") ?? [];
   return (
-    request.headers.get("x-real-ip")?.trim() ||
     request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() ||
+    request.headers.get("x-real-ip")?.trim() ||
     forwarded[forwarded.length - 1]?.trim() ||
     "unknown"
   );

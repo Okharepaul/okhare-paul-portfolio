@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Big_Shoulders, Geist, Geist_Mono, Unbounded } from "next/font/google";
+import { AssistantLauncher } from "@/components/assistant/AssistantLauncher";
 import { BackToTop } from "@/components/shell/BackToTop";
 import { Cursor } from "@/components/shell/Cursor";
 import { Footer } from "@/components/shell/Footer";
@@ -16,6 +17,7 @@ import "./transitions.css";
 import "./scrollbar.css";
 import "./meet-link.css";
 import "./site-menu.css";
+import "./assistant.css";
 
 const display = Big_Shoulders({
   subsets: ["latin"],
@@ -91,6 +93,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Footer />
         <BackToTop />
         <ScrollBar />
+        <AssistantLauncher />
         <ThemeClock />
         <PageTransition />
         <Motion />
