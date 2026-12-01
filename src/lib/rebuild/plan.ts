@@ -27,10 +27,12 @@ export const AGENT_COUNT = 14;
 /** The opening (the page clears, the team gathers and scatters) and the close (the team leaves, the page returns). */
 export const INTRO_MS = 2_000;
 export const OUTRO_MS = 1_300;
-/** One move down the page. */
-export const SCROLL_MS = 640;
-/** Each move down the page covers this share of the screen, so nothing is skipped between two stops. */
-const SCROLL_STEP_SHARE = 0.9;
+/** The fastest the page moves down while it is being built, in pixels a second: where there is little to build. */
+export const SCROLL_MAX = 420;
+/** The slowest it moves, so it never quite stops: the build and the scroll are one continuous motion. */
+export const SCROLL_MIN = 28;
+/** A piece counts as still in view while this much of its top is below the header. */
+const HEAD_PX = 110;
 /** A cursor needs this long to reach its next piece of work. */
 const TRAVEL_MS = 180;
 /** Pieces of work start at least this far apart, so the eye can follow the page going up a few boxes at a time. */
@@ -42,14 +44,6 @@ export const easeInOut = (t: number): number => {
   const p = clamp(t, 0, 1);
   return p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2;
 };
-
-/** Where the page stops on its way down: the top, then a screen at a time, ending exactly at the bottom. */
-export function scrollStops(pageHeight: number, viewportHeight: number): number[] {
-  const last = Math.max(0, Math.round(pageHeight - viewportHeight));
-  const step = Math.max(1, Math.round(viewportHeight * SCROLL_STEP_SHARE));
-  const count = Math.ceil(last / step);
-  return [...Array.from({ length: count }, (_, index) => index * step), last];
-}
 
 /**
  * How long one layer takes to place. The same on every screen of the page, from the first to the last: the
@@ -66,31 +60,69 @@ export interface Scheduled<T> {
   item: T;
   /** Which cursor does it. */
   agent: number;
-  /** When it starts and ends, in milliseconds from the start of the screen. */
+  /** When it starts and ends, in milliseconds on the show's clock. */
   start: number;
   end: number;
 }
 
+/** Who is free when: the moment each cursor finishes what it has, and the earliest the next piece may start. */
+export interface Roster {
+  free: readonly number[];
+  next: number;
+}
+
+export const emptyRoster = (agentCount: number): Roster => ({ free: Array.from({ length: Math.max(1, agentCount) }, () => 0), next: 0 });
+
 /**
- * Shares the work out. Each piece goes, in order, to whichever cursor is
- * free first, and starts a beat after the piece before it. Nothing is hurried
- * to fit a time: a screen with more on it takes longer, at the same pace.
+ * Shares new work out, on top of what is already under way. Each piece goes,
+ * in order, to whichever cursor is free first, and starts a beat after the
+ * piece before it, never before `now`. Nothing is hurried to fit a time:
+ * where there is more to build it simply takes longer, at the same pace.
  */
-export function schedule<T>(work: readonly { item: T; duration: number }[], agentCount: number): Scheduled<T>[] {
-  const planned = work.reduce<{ free: readonly number[]; next: number; tasks: readonly Scheduled<T>[] }>(
-    ({ free, next, tasks }, { item, duration }) => {
+export function enlist<T>(roster: Roster, work: readonly { item: T; duration: number }[], now: number): { roster: Roster; tasks: Scheduled<T>[] } {
+  const planned = work.reduce<{ roster: Roster; tasks: readonly Scheduled<T>[] }>(
+    ({ roster: { free, next }, tasks }, { item, duration }) => {
       const agent = free.indexOf(Math.min(...free));
-      const start = Math.max(free[agent] + TRAVEL_MS, next);
+      const start = Math.max(Math.max(free[agent], now) + TRAVEL_MS, next);
       const end = start + duration;
       return {
-        free: free.map((time, index) => (index === agent ? end : time)),
-        next: start + STAGGER_MS,
+        roster: { free: free.map((time, index) => (index === agent ? end : time)), next: start + STAGGER_MS },
         tasks: [...tasks, { item, agent, start, end }],
       };
     },
-    { free: Array.from({ length: Math.max(1, agentCount) }, () => 0), next: 0, tasks: [] },
+    { roster, tasks: [] },
   );
-  return [...planned.tasks];
+  return { roster: planned.roster, tasks: [...planned.tasks] };
+}
+
+/** The same, for one batch of work from a standing start. */
+export function schedule<T>(work: readonly { item: T; duration: number }[], agentCount: number): Scheduled<T>[] {
+  return enlist(emptyRoster(agentCount), work, 0).tasks;
+}
+
+/** A piece still to be finished, as the scroll sees it: where its top is on the screen, how tall it is, and how long until it is done. */
+export interface Pending {
+  /** Pixels from the top of the screen to the top of the piece. */
+  y: number;
+  h: number;
+  /** Seconds until its cursor has finished it. */
+  endsIn: number;
+}
+
+/**
+ * How fast the page may move down, in pixels a second: the most that still
+ * lets every piece be finished before its top slips under the header at
+ * `exitY`. So the page glides quickly through stretches with little on them
+ * and slows where there is a lot to build, without ever stopping, and the
+ * build and the scroll are one motion. Pieces already past the header, and
+ * pieces that do not move with the page, are for the caller to leave out.
+ */
+export function scrollPace(pending: readonly Pending[], exitY: number): number {
+  const limits = pending
+    .map(({ y, h, endsIn }) => ({ room: y + Math.min(h, HEAD_PX) - exitY, endsIn }))
+    .filter(({ room }) => room > 0)
+    .map(({ room, endsIn }) => room / Math.max(endsIn, 0.05));
+  return clamp(Math.min(SCROLL_MAX, ...limits), SCROLL_MIN, SCROLL_MAX);
 }
 
 /** The share of a layer's time spent drawing its box, before what is inside it appears. */

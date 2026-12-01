@@ -7,14 +7,14 @@ import type { RebuildSummary } from "@/components/rebuild/director";
 import type { TourRoute } from "@/lib/assistant/tour";
 import { ASSISTANT_OPEN_EVENT } from "@/lib/assistant/protocol";
 import { AssistantMark } from "./AssistantMark";
-import type { Stage } from "./useAbilities";
+import type { FullScreenStage } from "./useAbilities";
 
 const loadPanel = () => import("./AssistantPanel");
 // The panel is fetched the first time it is wanted, so a visitor who never asks pays nothing for it.
 const AssistantPanel = dynamic(loadPanel, { ssr: false });
 
 /** What is playing over the page, if anything. */
-type Act = { kind: "rebuild" } | { kind: "flight" } | { kind: "tour"; route: TourRoute };
+type Act = { kind: "rebuild" } | { kind: "tour"; route: TourRoute };
 
 /** Stands in for something whose code could not be fetched (offline, say): it reports at once that it is over. */
 function Unavailable({ onDone }: { onDone: () => void }) {
@@ -25,11 +25,6 @@ function Unavailable({ onDone }: { onDone: () => void }) {
 // Each of these is fetched only when someone asks to see it.
 const RebuildShow = dynamic<{ onDone: (summary: RebuildSummary | null) => void }>(
   () => import("@/components/rebuild/RebuildShow").catch(() => ({ default: ({ onDone }) => <Unavailable onDone={() => onDone(null)} /> })),
-  { ssr: false },
-);
-
-const FlightShow = dynamic<{ onReturning: () => void; onDone: () => void }>(
-  () => import("@/components/flight/FlightShow").catch(() => ({ default: Unavailable })),
   { ssr: false },
 );
 
@@ -87,9 +82,8 @@ export function AssistantLauncher() {
     settle.current = null;
   };
 
-  const stage: Stage = {
+  const stage: FullScreenStage = {
     rebuild: () => play<RebuildSummary | null>({ kind: "rebuild" }),
-    flight: () => play<void>({ kind: "flight" }),
     tour: (route) => play<number>({ kind: "tour", route }),
   };
 
@@ -121,7 +115,6 @@ export function AssistantLauncher() {
       </button>
       {hasOpened ? <AssistantPanel isOpen={isOpen} onClose={() => setIsOpen(false)} stage={stage} /> : null}
       {act?.kind === "rebuild" ? <RebuildShow onDone={handleDone} /> : null}
-      {act?.kind === "flight" ? <FlightShow onReturning={() => setIsOpen(true)} onDone={() => handleDone(undefined)} /> : null}
       {act?.kind === "tour" ? <TourShow route={act.route} onDone={handleDone} /> : null}
     </>
   );

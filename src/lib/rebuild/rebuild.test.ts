@@ -5,28 +5,44 @@ import {
   layerDuration,
   layerProgress,
   openingShape,
+  SCROLL_MAX,
+  SCROLL_MIN,
+  emptyRoster,
+  enlist,
   schedule,
-  scrollStops,
+  scrollPace,
   sizeLabel,
   typedShape,
 } from "./plan";
 
 describe("the way down the page", () => {
-  test("starts at the top, ends exactly at the bottom and skips nothing", () => {
-    const stops = scrollStops(5000, 800);
-    expect(stops[0]).toBe(0);
-    expect(stops[stops.length - 1]).toBe(4200);
-    for (let index = 1; index < stops.length; index += 1) {
-      expect(stops[index]).toBeGreaterThanOrEqual(stops[index - 1]);
-      expect(stops[index] - stops[index - 1]).toBeLessThanOrEqual(800);
-    }
+  const exitY = 70;
+
+  test("glides at its full pace where nothing is waiting to be built", () => {
+    expect(scrollPace([], exitY)).toBe(SCROLL_MAX);
   });
 
-  test("is a single stop for a page that fits the screen", () => {
-    expect(scrollStops(600, 800)).toEqual([0]);
-    expect(scrollStops(800, 800)).toEqual([0]);
+  test("slows so that every piece is finished before it slips under the header", () => {
+    // A piece 400px below the header, done in two seconds: the page may cover that distance in that time.
+    const pace = scrollPace([{ y: 400, h: 40, endsIn: 2 }], exitY);
+    expect(pace).toBeCloseTo((400 + 40 - exitY) / 2, 6);
+    // The most pressing piece decides.
+    expect(scrollPace([{ y: 700, h: 40, endsIn: 1 }, { y: 200, h: 40, endsIn: 3 }], exitY)).toBeCloseTo((200 + 40 - exitY) / 3, 6);
   });
 
+  test("never stops, however much there is to build, and never exceeds its full pace", () => {
+    expect(scrollPace([{ y: 80, h: 20, endsIn: 9 }], exitY)).toBe(SCROLL_MIN);
+    expect(scrollPace([{ y: 700, h: 30, endsIn: 0.01 }], exitY)).toBe(SCROLL_MAX);
+  });
+
+  test("is not held up by a piece that has already gone under the header", () => {
+    expect(scrollPace([{ y: -300, h: 60, endsIn: 4 }], exitY)).toBe(SCROLL_MAX);
+  });
+
+  test("gives a tall piece only its head to keep in view, not its whole height", () => {
+    const tall = scrollPace([{ y: 100, h: 3000, endsIn: 1 }], exitY);
+    expect(tall).toBeCloseTo(100 + 110 - exitY, 6);
+  });
 });
 
 describe("sharing the work out", () => {
@@ -67,6 +83,22 @@ describe("sharing the work out", () => {
     const tasks = schedule(Array.from({ length: 30 }, (_, index) => ({ item: index, duration: 100 })), AGENT_COUNT);
     for (let index = 1; index < tasks.length; index += 1) expect(tasks[index].start - tasks[index - 1].start).toBeGreaterThanOrEqual(105);
     expect(tasks[29].start).toBeGreaterThan(3000);
+  });
+
+  test("takes on more work while some is under way: nobody is given two things at once, and nothing starts in the past", () => {
+    const piece = (index: number): { item: number; duration: number } => ({ item: index, duration: 500 });
+    const first = enlist(emptyRoster(2), [piece(0), piece(1), piece(2)], 0);
+    const second = enlist(first.roster, [piece(3), piece(4)], 400);
+    const all = [...first.tasks, ...second.tasks];
+    for (const agent of [0, 1]) {
+      const own = all.filter((task) => task.agent === agent).sort((a, b) => a.start - b.start);
+      for (let index = 1; index < own.length; index += 1) expect(own[index].start).toBeGreaterThanOrEqual(own[index - 1].end);
+    }
+    expect(second.tasks.every((task) => task.start >= 400)).toBe(true);
+    // Work that arrives after a lull starts from now, not from when the last piece ended.
+    const later = enlist(first.roster, [piece(9)], 60_000);
+    expect(later.tasks[0].start).toBeGreaterThanOrEqual(60_000);
+    expect(later.tasks[0].start).toBeLessThan(60_400);
   });
 
   test("draws the box first, then brings in what is inside", () => {

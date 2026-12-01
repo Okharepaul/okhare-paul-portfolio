@@ -184,6 +184,16 @@ describe("held", () => {
     expect(nudgeHold(ARRIVED, { x: 2, y: 0 }).yawSpeed).toBeCloseTo(2.32, 6);
   });
 
+  test("turns faster while the assistant is busy, and its heart beats harder", () => {
+    const busy = Array.from({ length: 240 }).reduce<Hold>((state) => stepHold(state, { seconds: FRAME, ...still, energy: 1 }), ARRIVED);
+    expect(busy.yawSpeed).toBeGreaterThan(run(ARRIVED, 4).yawSpeed * 3);
+    const calm = run(busy, 6);
+    expect(calm.yawSpeed).toBeCloseTo(0.32, 1);
+    const pose = heldPose(ARRIVED, desktop, 0);
+    const heartSize = (energy: number): number => Math.max(...bodyFrame(pose, () => pose, Math.PI / 12, energy).dots.filter((dot) => dot.isAccent).map((dot) => dot.size));
+    expect(heartSize(1)).toBeGreaterThan(heartSize(0));
+  });
+
   test("gives the same motion on a slow screen as on a fast one, and survives a stalled frame", () => {
     const fast = run(reshapeHold(ARRIVED), 1);
     const slow = Array.from({ length: 30 }).reduce<Hold>((state) => stepHold(state, { seconds: 1 / 30, ...still }), reshapeHold(ARRIVED));

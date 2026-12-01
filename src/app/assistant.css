@@ -529,27 +529,143 @@
   outline-offset: -6px;
 }
 
-/* What can be done with it, and the way to send it home. It rises in once the body has arrived. */
-.flight-bar {
-  position: absolute;
-  bottom: 1.25rem;
-  left: 50%;
-  display: flex;
-  max-width: calc(100vw - 1.5rem);
-  align-items: center;
-  gap: 0.75rem;
-  opacity: 0;
-  translate: -50% 0.75rem;
-  pointer-events: none;
-  transition:
-    opacity 0.5s var(--ease),
-    translate 0.6s var(--ease);
+/*
+ * The page behind the assistant, blurred and dimmed while it is out, so the light is on the assistant. It does not
+ * simply fade in: it spreads from the panel's mark as the body leaves it, with a soft edge, and drains back into the
+ * mark on the way home, a moment before the chat box unfolds from the same corner. `--veil-reach` is how far it has
+ * got; registering it lets it be animated. Where it cannot be registered, the veil fades instead.
+ */
+@property --veil-reach {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
 }
 
-.flight-bar[data-shown] {
+.flight-veil {
+  position: absolute;
+  inset: 0;
+  /* Clearest round the body, deeper towards the edges of the screen. */
+  background: radial-gradient(
+    ellipse 62% 58% at 50% 31%,
+    color-mix(in srgb, var(--ink) 16%, transparent),
+    color-mix(in srgb, var(--ink) 52%, transparent)
+  );
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  backdrop-filter: blur(16px) saturate(1.3);
+  -webkit-mask-image: radial-gradient(circle at var(--home-x, 100%) var(--home-y, 100%), #000 calc(var(--veil-reach) - 22vmax), transparent var(--veil-reach));
+  mask-image: radial-gradient(circle at var(--home-x, 100%) var(--home-y, 100%), #000 calc(var(--veil-reach) - 22vmax), transparent var(--veil-reach));
+  pointer-events: auto;
+  animation: flight-veil-in 2.4s cubic-bezier(0.3, 0, 0.15, 1) both;
+}
+
+.flight[data-phase="leaving"] .flight-veil {
+  pointer-events: none;
+  animation: flight-veil-out 1.5s cubic-bezier(0.6, 0, 0.3, 1) both;
+}
+
+@keyframes flight-veil-in {
+  from {
+    --veil-reach: 0vmax;
+    opacity: 0.5;
+  }
+  to {
+    --veil-reach: 170vmax;
+    opacity: 1;
+  }
+}
+
+@keyframes flight-veil-out {
+  from {
+    --veil-reach: 170vmax;
+    opacity: 1;
+  }
+  to {
+    --veil-reach: 0vmax;
+    opacity: 0;
+  }
+}
+
+/*
+ * The chat box in its 3D form: the conversation under the body, and the way back. It is a sheet of glass over the
+ * blurred page, and the body shows through it when brought close. It rises in once the body has arrived.
+ */
+.flight-dock {
+  position: absolute;
+  bottom: 1rem;
+  left: 50%;
+  display: flex;
+  width: min(34rem, calc(100vw - 1.5rem));
+  max-height: min(46svh, 30rem);
+  flex-direction: column;
+  border: 1px solid color-mix(in srgb, var(--paper) 24%, transparent);
+  background: color-mix(in srgb, var(--ink) 56%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  backdrop-filter: blur(22px) saturate(1.5);
+  /* A lit top edge, and a deep soft shadow that lifts it off the page. */
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--paper) 22%, transparent),
+    0 2rem 5rem -1.5rem rgb(0 0 0 / 0.55);
+  opacity: 0;
+  translate: -50% 2rem;
+  scale: 0.97;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+  transition:
+    opacity 0.6s var(--ease),
+    translate 0.9s var(--ease),
+    scale 0.9s var(--ease);
+}
+
+.flight-dock[data-shown] {
   opacity: 1;
   translate: -50% 0;
+  scale: 1;
   pointer-events: auto;
+}
+
+/* The glass is thinner where it is not supported, so the words always have a ground to sit on. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .flight-dock {
+    background: var(--ink);
+  }
+
+  .flight-veil {
+    background: color-mix(in srgb, var(--ink) 72%, transparent);
+  }
+}
+
+.flight-compose {
+  flex-shrink: 0;
+  border-top: 1px solid var(--line);
+  padding: 0.75rem 1rem;
+}
+
+.flight-dock-foot {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.75rem;
+  border-top: 1px solid var(--line);
+  padding: 0.5rem 1rem;
+}
+
+@media (max-width: 39.99rem) {
+  .flight-dock {
+    bottom: 0.75rem;
+    max-height: 48svh;
+  }
+
+  /* A lighter blur on a phone, which has less to spare. */
+  .flight-veil {
+    -webkit-backdrop-filter: blur(12px) saturate(1.3);
+    backdrop-filter: blur(12px) saturate(1.3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flight-dock {
+    transition: none;
+  }
 }
 
 /* The conversation glides to a new message. (While an answer is being written it keeps up without easing: see the panel.) */

@@ -160,9 +160,13 @@ function along(points: readonly Waypoint[], seconds: number, pick: (point: Waypo
   );
 }
 
-/** Where it is held, and how large: the middle of the screen, sized to the shorter side so a phone gets the same picture. */
+/**
+ * Where it is held, and how large: across the middle and in the upper part of
+ * the screen, since the conversation sits beneath it; sized to the room there,
+ * so a phone gets the same picture.
+ */
 export function restingPlace({ width, height }: Stage): { centre: Point; scale: number } {
-  return { centre: { x: width * 0.5, y: height * 0.44 }, scale: Math.min(width, height) * 0.088 };
+  return { centre: { x: width * 0.5, y: height * 0.31 }, scale: Math.min(width, height * 0.7) * 0.088 };
 }
 
 /** Just off its mark, towards the middle of the screen: the first step out and the last step home. */
@@ -247,6 +251,8 @@ const DRAG_TURN = 0.0085;
 const SPIN_FRICTION = 1.6;
 const RIGHTING = 0.9;
 const RIGHTING_AFTER_SECONDS = 1.4;
+/** How many times faster than idle it turns when it is thinking hardest. */
+const BUSY_SPIN = 3.2;
 const ZOOM_MIN = 0.6;
 const ZOOM_MAX = 1.5;
 /** The longest step of time taken at once, so a stalled frame cannot fling it. */
@@ -294,6 +300,8 @@ export interface HoldInput {
   drag: Point | null;
   /** Where the pointer is relative to the body, -1 to 1 each way; zero when there is no pointer. */
   lean: Point;
+  /** How busy the assistant is, 0 to 1: at rest, writing an answer, thinking one over. It turns faster the busier it is. */
+  energy?: number;
 }
 
 /**
@@ -302,7 +310,7 @@ export interface HoldInput {
  * spin, then rights itself. Its closeness, its shape and its lean each ease
  * towards where they are headed.
  */
-export function stepHold(hold: Hold, { seconds, drag, lean }: HoldInput): Hold {
+export function stepHold(hold: Hold, { seconds, drag, lean, energy = 0 }: HoldInput): Hold {
   const dt = clamp(seconds, 0, MAX_STEP_SECONDS);
   const shape = SHAPES[hold.shape % SHAPES.length];
   const eased = {
@@ -328,7 +336,7 @@ export function stepHold(hold: Hold, { seconds, drag, lean }: HoldInput): Hold {
     };
   }
 
-  const yawSpeed = mix(hold.yawSpeed, IDLE_SPIN, approach(SPIN_FRICTION, dt));
+  const yawSpeed = mix(hold.yawSpeed, IDLE_SPIN * (1 + BUSY_SPIN * clamp(energy, 0, 1)), approach(SPIN_FRICTION, dt));
   const pitchSpeed = mix(hold.pitchSpeed, 0, approach(SPIN_FRICTION * 2, dt));
   const untouched = hold.untouched + dt;
   const drifted = clamp(hold.pitch + pitchSpeed * dt, -PITCH_LIMIT, PITCH_LIMIT);
@@ -416,9 +424,12 @@ function dustDot(index: number, seconds: number, earlier: (secondsAgo: number) =
 /**
  * The picture of the body in a pose. `earlier` gives the pose it had some
  * seconds ago, for the dust that trails it; `seconds` is the time on the
- * flight's own clock, which keeps the dust orbiting and the heart beating.
+ * flight's own clock, which keeps the dust orbiting and the heart beating;
+ * `energy` (0 to 1) is how busy the assistant is.
  */
-export function bodyFrame(pose: Pose, earlier: (secondsAgo: number) => Pose, seconds: number): FlightFrame {
+export function bodyFrame(pose: Pose, earlier: (secondsAgo: number) => Pose, seconds: number, energy = 0): FlightFrame {
+  // Its heart beats harder the busier it is.
+  const beat = (0.12 + 0.2 * clamp(energy, 0, 1)) * Math.sin(seconds * 6) * pose.depth;
   const placed = LATTICE.map((_, index) => place(latticePoint(index, pose), pose));
   const body: Dot[] = placed.map((at, index) => ({
     x: at.x,
@@ -426,7 +437,7 @@ export function bodyFrame(pose: Pose, earlier: (secondsAgo: number) => Pose, sec
     // The flat mark's dots are a little over half their spacing; in flight they stay in that proportion.
     size: Math.max(
       2,
-      pose.scale * (index === HEART ? 0.68 : 0.58 - 0.2 * pose.roundness) * at.nearness * (index === HEART ? 1 + 0.12 * Math.sin(seconds * 6) * pose.depth : 1),
+      pose.scale * (index === HEART ? 0.68 : 0.58 - 0.2 * pose.roundness) * at.nearness * (index === HEART ? 1 + beat : 1),
     ),
     alpha: index === HEART ? 1 : clamp(mix(0.55, 0.62 + 0.3 * at.depth, pose.depth), 0.25, 1),
     isAccent: index === HEART,

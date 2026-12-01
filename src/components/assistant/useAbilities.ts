@@ -39,12 +39,17 @@ import { unwear, wear } from "./wear";
 
 export type AbilityKind = "rebuild" | "flight" | "colours" | "tour" | "draft";
 
-/** The things that play over the page while the panel steps aside. Each resolves when it is over. */
-export interface Stage {
+/** The things that take the whole screen while the panel steps aside. Each resolves when it is over. */
+export interface FullScreenStage {
   rebuild: () => Promise<RebuildSummary | null>;
-  flight: () => Promise<void>;
   /** Resolves with how many of the tour's stops were reached. */
   tour: (route: TourRoute) => Promise<number>;
+}
+
+/** Everything the assistant can put on the screen. */
+export interface Stage extends FullScreenStage {
+  /** Turns the chat box into its 3D form, where the conversation carries on. Resolves false if it could not. */
+  flight: () => Promise<boolean>;
 }
 
 /** Something the visitor can pick in reply to the assistant: a swatch, a tour, an answer to a draft question. */
@@ -93,7 +98,7 @@ const COLOUR_REPLY_MAX = 28;
 const PLAY_FAILED = "That did not run just then. Try it again in a moment.";
 
 /**
- * What the assistant can do besides answer: rebuild the page, fly in 3D, wear
+ * What the assistant can do besides answer: rebuild the page, come out in 3D, wear
  * the visitor's colours, give a tour, and draft a project. Each starts from a
  * button or from being asked for in words, and leaves what happened in the
  * conversation. None of them calls the model.
@@ -148,15 +153,27 @@ export function useAbilities({ note, isWriting, stage }: AbilitiesOptions): Abil
   const start = (kind: AbilityKind): void => {
     if (isBusy) return;
     setAction(null);
-    if (kind === "rebuild" || kind === "flight") {
-      const [question, withoutMotion] = kind === "rebuild" ? [SHOW_QUESTION, SHOW_WITHOUT_MOTION] : [FLIGHT_QUESTION, FLIGHT_WITHOUT_MOTION];
+    if (kind === "rebuild") {
       if (prefersReducedMotion()) {
         setFlow(null);
-        note(question, withoutMotion);
+        note(SHOW_QUESTION, SHOW_WITHOUT_MOTION);
         return;
       }
-      const run = kind === "rebuild" ? async () => showAnswer(await stage.rebuild()) : async () => stage.flight().then(() => FLIGHT_ANSWER);
-      void perform(question, run);
+      void perform(SHOW_QUESTION, async () => showAnswer(await stage.rebuild()));
+      return;
+    }
+    if (kind === "flight") {
+      setFlow(null);
+      if (prefersReducedMotion()) {
+        note(FLIGHT_QUESTION, FLIGHT_WITHOUT_MOTION);
+        return;
+      }
+      // The chat box changes form and the conversation goes on there: only the change itself is waited for.
+      setIsPlaying(true);
+      void stage
+        .flight()
+        .then((isOut) => note(FLIGHT_QUESTION, isOut ? FLIGHT_ANSWER : PLAY_FAILED))
+        .finally(() => setIsPlaying(false));
       return;
     }
     if (kind === "colours") {

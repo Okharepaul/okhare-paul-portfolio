@@ -93,7 +93,7 @@ export function wantsTheFlight(question: string): boolean {
 }
 
 /** What the assistant says once it is back from its flight. */
-export const FLIGHT_ANSWER = `That was me, and I am home again. My mark is nine dots; give it depth and it is a cube of **twenty-seven**, with the orange one at its heart and rings of dust turning round it. While I am out you can turn me, change my shape and bring me closer, and I stay until you send me back. There is no 3D library behind it: every dot is placed with a few lines of perspective arithmetic and drawn as a square, the same way this site's globe is made. [How it is put together](/lab#c-10)\n${FOLLOW_UP_MARK} Want to see something cool? | What does Paul build? | How was this site made?`;
+export const FLIGHT_ANSWER = `Here I am: nine dots given depth, a cube of **twenty-seven**. This is the chat box now, so keep asking me anything. Drag me to turn me, click to change my shape, scroll to bring me closer. Press **Back to chat box** when you want the usual one. [How I am put together](/lab#c-10)\n${FOLLOW_UP_MARK} Want to see something cool? | What does Paul build? | How was this site made?`;
 
 /** Said in place of the flight when the visitor's device asks for less motion. */
 export const FLIGHT_WITHOUT_MOTION = `I would come out and fly across your screen, but your device asks for less motion, so I will stay put. Turn that setting off and ask me again.\n${FOLLOW_UP_MARK} What does Paul build? | How do I start a project?`;
