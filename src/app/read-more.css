@@ -1,0 +1,83 @@
+/* ------------------------------------------------ "Read more" (ReadMore.tsx).
+   On a phone, long copy shows its first few lines and fades out; a button
+   brings the rest and puts it away again. Wider screens, print and browsers
+   without scripting always show everything: the page's first script marks
+   <html> with "js", and nothing is cut until it has. The text is only cut off
+   from view, never taken out of the page, so screen readers have all of it. */
+
+/* How solid the last line is: 0 fades it out, 1 shows it whole. Registered so it can ease between the two. */
+@property --more-solid {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.more-text {
+  display: block;
+}
+
+.more-toggle {
+  display: none;
+}
+
+@media screen and (max-width: 47.99rem) {
+  html.js .more-text {
+    --more-solid: 0;
+    overflow: hidden;
+    /* The first line is for browsers that do not know the "lh" unit yet. */
+    max-height: calc(var(--more-lines, 3) * 1.6em);
+    max-height: calc(var(--more-lines, 3) * 1lh);
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.6em), rgb(0 0 0 / var(--more-solid)));
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 1.6em), rgb(0 0 0 / var(--more-solid)));
+    transition: --more-solid 0.45s var(--ease);
+  }
+
+  /* Open, or short enough that nothing needed putting away. */
+  html.js .more-text:is([data-open], [data-fits]) {
+    --more-solid: 1;
+    max-height: none;
+  }
+
+  html.js .more-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    /* Tall enough for a thumb, without pushing the next thing far away. */
+    min-height: 2.75rem;
+    margin-top: 0.15rem;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--paper);
+    transition: color 0.3s var(--ease);
+  }
+
+  .more-toggle:active {
+    color: var(--accent-text);
+  }
+
+  .more-toggle svg {
+    color: var(--accent-text);
+    transition: rotate 0.45s var(--ease);
+  }
+
+  /* The small square the site puts beside its labels. */
+  .more-mark {
+    width: 0.375rem;
+    height: 0.375rem;
+    background: var(--accent);
+  }
+
+  html.js .more-text[data-fits] + .more-toggle {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.js .more-text,
+  html.js .more-toggle,
+  html.js .more-toggle svg {
+    transition: none;
+  }
+}

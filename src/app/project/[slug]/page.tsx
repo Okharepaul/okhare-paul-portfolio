@@ -11,6 +11,7 @@ import { SiteLink } from "@/components/projects/SiteLink";
 import { SwarmField } from "@/components/swarm/SwarmField";
 import { HireBand } from "@/components/ui/HireBand";
 import { MeetLink } from "@/components/ui/MeetLink";
+import { ReadMore } from "@/components/ui/ReadMore";
 import { Arrow, Chip, SectionLabel, SplitChars } from "@/components/ui/primitives";
 
 interface PageProps {
@@ -65,9 +66,9 @@ function buildBlocks(project: Project): Block[] {
           <p data-reveal className="display-title text-[clamp(1.5rem,2.6vw,2.25rem)] leading-[1.12] md:col-span-6">
             {project.summary}
           </p>
-          <p data-reveal className="text-muted md:col-span-5 md:col-start-8">
+          <ReadMore data-reveal lines={5} topic={`The story of ${project.title}`} className="text-muted md:col-span-5 md:col-start-8">
             {project.story}
-          </p>
+          </ReadMore>
         </div>
       ) : (
         <p data-reveal className="display-title max-w-[32ch] text-[clamp(1.5rem,2.6vw,2.25rem)] leading-[1.12] text-muted">

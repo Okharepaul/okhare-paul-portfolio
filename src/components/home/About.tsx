@@ -5,6 +5,7 @@ import { DotField } from "@/components/art/DotField";
 import { DotImage } from "@/components/art/DotImage";
 import { HireBand } from "@/components/ui/HireBand";
 import { MeetLink } from "@/components/ui/MeetLink";
+import { ReadMore } from "@/components/ui/ReadMore";
 import { Arrow, SectionLabel, SplitChars } from "@/components/ui/primitives";
 import type { DotBlob } from "@/lib/dots";
 import { Journey } from "./Journey";
@@ -73,7 +74,9 @@ function Intro() {
           ))}
         </p>
         <div className="space-y-6 pt-6">
-          <p className="reveal leading-relaxed text-paper/70">{about.body}</p>
+          <ReadMore lines={4} topic="About me" className="reveal leading-relaxed text-paper/70">
+            {about.body}
+          </ReadMore>
           <div className="reveal">
             <MeetLink variant="chip" />
           </div>
@@ -196,7 +199,9 @@ function Experience() {
               <p className="mt-1 font-mono text-[12px] tracking-[0.1em] text-paper/60 uppercase">{role.org}</p>
             </div>
             <div className="md:col-span-6">
-              <p className="leading-relaxed text-paper/70">{role.description}</p>
+              <ReadMore topic={role.title} className="leading-relaxed text-paper/70">
+                {role.description}
+              </ReadMore>
               <p className="label mt-5 mb-2">Skills applied · {pad2(role.tags.length)}</p>
               <ul className="flex flex-wrap gap-1.5">
                 {role.tags.map((tag) => (

@@ -18,6 +18,7 @@ import "./scrollbar.css";
 import "./meet-link.css";
 import "./site-menu.css";
 import "./assistant.css";
+import "./read-more.css";
 
 const display = Big_Shoulders({
   subsets: ["latin"],
@@ -63,7 +64,7 @@ export const viewport: Viewport = {
  * whether motion is allowed and whether the loader already played this session.
  * Static string written here, no user input: safe to inline.
  */
-const bootScript = `(function(){try{${THEME_BOOT_SCRIPT}if(sessionStorage.getItem("op:loaded")==="1")d.classList.add("loaded");if(!matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("motion","pre-enter");setTimeout(function(){if(!window.__motionReady)d.classList.remove("motion","pre-enter")},4000)}}catch(e){}})();`;
+const bootScript = `(function(){try{${THEME_BOOT_SCRIPT}d.classList.add("js");if(sessionStorage.getItem("op:loaded")==="1")d.classList.add("loaded");if(!matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("motion","pre-enter");setTimeout(function(){if(!window.__motionReady)d.classList.remove("motion","pre-enter")},4000)}}catch(e){}})();`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

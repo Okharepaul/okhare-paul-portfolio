@@ -4,6 +4,7 @@ import { interests, onPaper, strengths } from "@/content/meet";
 import { pad2 } from "@/content/projects";
 import { DotField } from "@/components/art/DotField";
 import { Arrow, SplitChars } from "@/components/ui/primitives";
+import { ReadMore } from "@/components/ui/ReadMore";
 import type { DotBlob } from "@/lib/dots";
 
 const WORK_DOTS: readonly DotBlob[] = [{ x: 0.88, y: 0.14, radius: 0.2, strength: 0.75 }];
@@ -75,7 +76,9 @@ export function MeetOnPaper() {
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
         <div className="lg:col-span-6">
           <SplitChars as="h2" id="meet-paper" text={onPaper.heading} className="heading block text-[clamp(2.4rem,5vw,4.5rem)] uppercase" />
-          <p className="reveal mt-6 max-w-xl leading-relaxed text-paper/70">{cv.profile}</p>
+          <ReadMore lines={4} topic="My profile" className="reveal mt-6 max-w-xl leading-relaxed text-paper/70">
+            {cv.profile}
+          </ReadMore>
           <div className="reveal mt-8 flex flex-wrap gap-3">
             <Link href="/cv" data-magnetic className="btn-solid">
               View résumé

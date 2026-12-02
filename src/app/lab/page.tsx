@@ -4,6 +4,7 @@ import { LabDemo } from "@/components/lab/LabDemo";
 import { SwarmSandbox } from "@/components/lab/SwarmSandbox";
 import { CounterBox, PageHead } from "@/components/ui/PageHead";
 import { MeetLink } from "@/components/ui/MeetLink";
+import { ReadMore } from "@/components/ui/ReadMore";
 import { Chip, SectionLabel, SplitChars } from "@/components/ui/primitives";
 
 export const metadata: Metadata = {
@@ -79,11 +80,15 @@ export default function LabPage() {
                 <dl className="mt-8 border-t border-line">
                   <div className="grid grid-cols-[4rem_1fr] gap-4 border-b border-line py-4">
                     <dt className="label pt-0.5 text-faint">Why</dt>
-                    <dd className="text-[0.9375rem] text-muted">{component.why}</dd>
+                    <ReadMore as="dd" topic={`Why ${component.name}`} className="text-[0.9375rem] text-muted">
+                      {component.why}
+                    </ReadMore>
                   </div>
                   <div className="grid grid-cols-[4rem_1fr] gap-4 border-b border-line py-4">
                     <dt className="label pt-0.5 text-faint">How</dt>
-                    <dd className="text-[0.9375rem] text-muted">{component.how}</dd>
+                    <ReadMore as="dd" topic={`How ${component.name} works`} className="text-[0.9375rem] text-muted">
+                      {component.how}
+                    </ReadMore>
                   </div>
                 </dl>
 
